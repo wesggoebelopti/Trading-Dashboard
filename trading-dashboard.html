@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Wes · Trading Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f4ff;
+    --muted: #6b7a99;
+    --green: #00e5a0;
+    --green-dim: rgba(0,229,160,0.12);
+    --red: #ff5c5c;
+    --red-dim: rgba(255,92,92,0.12);
+    --accent: #4f8eff;
+    --accent-dim: rgba(79,142,255,0.12);
+    --gold: #ffc947;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* TOP HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+  .logo span { color: var(--accent); }
+  .since { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 500;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* MAIN */
+  main { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+  /* PORTFOLIO HERO */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .hero-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .hero-value { font-size: 38px; font-weight: 800; letter-spacing: -1px; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .hero-sub { font-size: 14px; margin-top: 6px; }
+  .hero-sub.pos { color: var(--green); }
+  .hero-sub.neg { color: var(--red); }
+  .hero-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .hero-stat { text-align: center; }
+  .hero-stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .hero-stat-value { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin: 18px 0 10px;
+  }
+
+  /* STRATEGY CARDS */
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+  .card.winner { border-color: rgba(0,229,160,0.35); }
+  .card.loser { border-color: rgba(255,92,92,0.2); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .card-name { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .card-trades { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card-pnl { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; text-align: right; }
+  .card-pnl.pos { color: var(--green); }
+  .card-pnl.neg { color: var(--red); }
+  .card-return { font-size: 11px; text-align: right; margin-top: 2px; }
+  .card-return.pos { color: var(--green); }
+  .card-return.neg { color: var(--red); }
+  .card-return.flat { color: var(--muted); }
+
+  /* WIN RATE BAR */
+  .winrate-row { display: flex; align-items: center; gap: 10px; }
+  .winrate-label { font-size: 11px; color: var(--muted); width: 58px; flex-shrink: 0; }
+  .winrate-track { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 5px; overflow: hidden; }
+  .winrate-fill { height: 5px; border-radius: 5px; transition: width 1s ease; }
+  .winrate-pct { font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace; width: 36px; text-align: right; flex-shrink: 0; }
+
+  /* BOTTOM STATS ROW */
+  .card-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .mini-stat { }
+  .mini-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; }
+  .mini-value { font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+
+  /* LOADING / ERROR */
+  .loading {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted); font-size: 14px;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* FADE IN */
+  .fade-in { animation: fadeIn 0.5s ease forwards; opacity: 0; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .card { opacity: 0; animation: slideUp 0.4s ease forwards; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  @media (min-width: 600px) {
+    main { padding: 24px; }
+    .hero-value { font-size: 46px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Wes · <span>Trading</span></div>
+    <div class="since">Started April 15, 2026</div>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    Live
+  </div>
+</header>
+
+<main>
+  <div id="app">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading your data...
+    </div>
+  </div>
+</main>
+
+<footer id="footer" style="display:none">
+  Auto-updates from Google Sheets · Tap to refresh
+</footer>
+
+<script>
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSGVr4QCAYTIUSdIeOw0NfNStcVnBt2IrPkmsMBiVBaStniGMWpAEXKjCfHz-1rMY0XhwV2RBPFmwMP/pub?output=csv';
+
+function fmt(n) {
+  if (isNaN(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1000) return (n < 0 ? '-' : '+') + '$' + abs.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+  return (n < 0 ? '-' : '+') + '$' + abs.toFixed(2);
+}
+function fmtSize(n) {
+  if (isNaN(n)) return '—';
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+function fmtPct(n) {
+  if (isNaN(n)) return '—';
+  return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g,'')));
+  const headers = lines[0];
+  return lines.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i] || '');
+    return obj;
+  }).filter(r => r[headers[0]] && r[headers[0]].trim() !== '');
+}
+
+function winColor(pct) {
+  if (pct >= 80) return '#00e5a0';
+  if (pct >= 50) return '#ffc947';
+  return '#ff5c5c';
+}
+
+async function loadData() {
+  try {
+    const res = await fetch(CSV_URL);
+    const text = await res.text();
+    const rows = parseCSV(text);
+
+    // Find the totals row and strategy rows
+    const strategies = [];
+    let totals = null;
+
+    rows.forEach(row => {
+      const keys = Object.keys(row);
+      const name = row[keys[0]];
+      const winRate = parseFloat(row[keys[1]]) * 100;
+      const pnl = parseFloat(row[keys[2]]);
+      const startSize = parseFloat(row[keys[3]].replace(/[$,]/g,''));
+      const currentSize = parseFloat(row[keys[4]].replace(/[$,]/g,''));
+      const retPct = parseFloat(row[keys[5]]) * 100;
+      const trades = parseInt(row[keys[6]]);
+
+      if (name && !isNaN(pnl) && name.toLowerCase() !== 'strategy') {
+        strategies.push({ name, winRate, pnl, startSize, currentSize, retPct, trades });
+      }
+    });
+
+    // Calculate totals from strategies
+    const totalPnl = strategies.reduce((s, r) => s + (isNaN(r.pnl) ? 0 : r.pnl), 0);
+    const totalTrades = strategies.reduce((s, r) => s + (isNaN(r.trades) ? 0 : r.trades), 0);
+    const totalStart = strategies.reduce((s, r) => s + (isNaN(r.startSize) ? 0 : r.startSize), 0);
+    const totalCurrent = strategies.reduce((s, r) => s + (isNaN(r.currentSize) ? 0 : r.currentSize), 0);
+    const totalReturn = totalStart > 0 ? ((totalCurrent - totalStart) / totalStart) * 100 : 0;
+
+    const best = strategies.slice().sort((a,b) => b.pnl - a.pnl)[0];
+
+    render(strategies, { totalPnl, totalTrades, totalCurrent, totalReturn, best });
+  } catch(e) {
+    document.getElementById('app').innerHTML = `
+      <div class="loading">
+        <p style="color:#ff5c5c;margin-bottom:8px">Could not load data</p>
+        <p style="font-size:12px">Check your internet connection and try refreshing</p>
+      </div>`;
+  }
+}
+
+function render(strategies, totals) {
+  const pnlClass = totals.totalPnl >= 0 ? 'pos' : 'neg';
+
+  let html = `
+  <div class="hero fade-in">
+    <div class="hero-label">Total Portfolio Value</div>
+    <div class="hero-value mono">${fmtSize(totals.totalCurrent)}</div>
+    <div class="hero-sub ${pnlClass}">${fmt(totals.totalPnl)} &nbsp;·&nbsp; ${fmtPct(totals.totalReturn)} since Apr 15</div>
+    <div class="hero-row">
+      <div class="hero-stat">
+        <div class="hero-stat-label">Trades</div>
+        <div class="hero-stat-value">${totals.totalTrades}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Strategies</div>
+        <div class="hero-stat-value">${strategies.length}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Top Pick</div>
+        <div class="hero-stat-value" style="font-size:13px;font-family:'Outfit',sans-serif">${totals.best ? totals.best.name : '—'}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Strategies</div>
+  <div class="cards">`;
+
+  strategies.forEach((s, i) => {
+    const isWinner = s.pnl > 0;
+    const retClass = s.retPct > 0 ? 'pos' : s.retPct < 0 ? 'neg' : 'flat';
+    const pnlClass = s.pnl >= 0 ? 'pos' : 'neg';
+    const wr = isNaN(s.winRate) ? 0 : s.winRate;
+    const delay = (i * 0.07).toFixed(2);
+
+    html += `
+    <div class="card ${isWinner ? 'winner' : 'loser'}" style="animation-delay:${delay}s">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${s.name}</div>
+          <div class="card-trades">${isNaN(s.trades) ? '—' : s.trades} trades</div>
+        </div>
+        <div>
+          <div class="card-pnl ${pnlClass}">${fmt(s.pnl)}</div>
+          <div class="card-return ${retClass}">${fmtPct(s.retPct)} return</div>
+        </div>
+      </div>
+      <div class="winrate-row">
+        <div class="winrate-label">Win rate</div>
+        <div class="winrate-track">
+          <div class="winrate-fill" style="width:${wr}%;background:${winColor(wr)}"></div>
+        </div>
+        <div class="winrate-pct" style="color:${winColor(wr)}">${wr.toFixed(0)}%</div>
+      </div>
+      <div class="card-bottom">
+        <div class="mini-stat">
+          <div class="mini-label">Start size</div>
+          <div class="mini-value">${fmtSize(s.startSize)}</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">Current size</div>
+          <div class="mini-value">${fmtSize(s.currentSize)}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+
+  document.getElementById('app').innerHTML = html;
+  document.getElementById('footer').style.display = 'block';
+}
+
+loadData();
+</script>
+</body>
+</html>
